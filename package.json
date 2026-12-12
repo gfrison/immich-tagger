@@ -1,9 +1,9 @@
 {
-  "name": "immich-tagger",
-  "version": "1.0.0",
-  "private": true,
+  "name": "@gfrison/immich-tagger",
+  "description": "extract tags and description from Immich photos and classify them according to given criteriai from any LLM",
+  "version": "0.0.1",
+  "private": false,
   "type": "module",
-  "description": "Scan Immich by ingestion date, tag new photos with a local vision LLM, and write tags and descriptions back.",
   "engines": {
     "node": ">=20.3"
   },
