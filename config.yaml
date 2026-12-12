@@ -30,8 +30,12 @@ tagger_version: 1
 version_key: immich-tagger:version
 
 # --- Frames the model scores for every image ---
-# A frame matches when its score reaches its threshold. Fields per frame:
-# name and trigger (required), priority, album, archive, tags, delete, threshold.
+# Every frame is scored for every image; a frame matches when its score reaches
+# its threshold. Matching frames are applied together, and the higher priority
+# wins when two of them disagree on album, archive or delete. Fields per frame:
+# name and trigger (required), priority, album, archive, tags, delete,
+# threshold. Omitted album means no album; omitted archive or delete means the
+# frame has no opinion.
 frames:
   - name: crumpy_window
     trigger: "old or abandonend shop facade no longer in use or badly kept. shopping windows not attractive"
