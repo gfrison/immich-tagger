@@ -1,0 +1,32 @@
+# Copy to frames.yaml and point FRAMES_FILE at it.
+# `version` is stored as immich-tagger:version on every processed asset.
+# Raise it when you change the prompt or frames to reprocess the library;
+# assets already at this version or newer are skipped.
+version: 1
+# Every frame is scored for every image; a frame matches when its score
+# reaches its threshold. Matching frames are applied together, and the
+# higher priority wins when two of them disagree on album, archive or delete.
+frames:
+  - name: art
+    priority: 10
+    trigger: "Image downloaded from a website or social network (not taken with the phone) made with artistic intent: painting, drawing, illustration or digital artwork. Not a chart, diagram, screenshot, document or plain product photo."
+    album: art # omitted means no album
+    archive: false # omitted means the frame has no opinion
+    tags: [art]
+    delete: false # omitted means the frame has no opinion
+    threshold: 0.7
+
+  - name: screenshot
+    priority: 20
+    trigger: "Screen capture of an app, website, chat or user interface, with text, menus or interface chrome. Not a full-page document, scan or PDF page."
+    album: screenshots
+    archive: true
+    tags: [screenshot]
+    threshold: 0.7
+
+  - name: document
+    priority: 15
+    trigger: "Photo, scan or rendered page of a paper document, receipt, invoice, form, ID, book or PDF where text is the main subject."
+    album: documents
+    tags: [document]
+    threshold: 0.75

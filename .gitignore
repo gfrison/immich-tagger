@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.opencode/
+.pending
+*.service
+*.timer
+.running
+.env
+*.log
+logs/

@@ -1,0 +1,88 @@
+# immich-tagger configuration.
+#
+# Only the Immich URL and API key come from the environment:
+#   HIMMICH_HOME (or IMMICH_HOME) and HIMMICH_API_TOKEN (or IMMICH_API_TOKEN).
+# Everything else lives here. A missing config.yaml is a fatal error.
+#
+# Every key is optional; the commented values show the defaults.
+
+# --- LLM server (OpenAI-compatible) ---
+llm_base_url: http://127.0.0.1:8080
+# llm_model: unset takes the first model from /v1/models
+# llm_api_key:
+llm_prompt_file: prompts/tag-image.md
+llm_max_tokens: 300
+llm_timeout_ms: 120000
+# llm_temperature: 0.7
+# Sent as reasoning_effort; "none" turns thinking off on reasoning-capable models.
+reasoning_effort: none
+# chat_template_kwargs:
+#   enable_thinking: false
+llm_concurrency: 1
+
+# --- Image sent to the model: thumbnail, preview or fullsize ---
+thumbnail_size: thumbnail
+
+# --- Processing version ---
+# Written to every processed asset as immich-tagger:version; raise it when the
+# prompt or frames change to reprocess the library.
+tagger_version: 1
+version_key: immich-tagger:version
+
+# --- Frames the model scores for every image ---
+# A frame matches when its score reaches its threshold. Fields per frame:
+# name and trigger (required), priority, album, archive, tags, delete, threshold.
+frames:
+  - name: crumpy_window
+    trigger: "old or abandonend shop facade no longer in use or badly kept. shopping windows not attractive"
+    album: crumpy_window
+    threshold: 0.65
+
+  - name: art
+    priority: 10
+    trigger: "Image downloaded from a website or social network (not taken with the phone) made with artistic intent: painting, drawing, illustration or digital artwork. Not a chart, diagram, screenshot, document or plain product photo."
+    album: art
+    archive: false
+    tags: [art]
+    delete: false
+    threshold: 0.7
+
+  - name: screenshot
+    priority: 20
+    trigger: "Screen capture of an app, website, chat or user interface, with text, menus or interface chrome. Not a full-page document, scan or PDF page."
+    album: screenshots
+    archive: true
+    tags: [screenshot]
+    threshold: 0.7
+
+  - name: document
+    priority: 15
+    trigger: "Photo, scan or rendered page of a paper document, receipt, invoice, form, ID, book or PDF where text is the main subject."
+    album: documents
+    tags: [document]
+    threshold: 0.75
+
+# --- Timeline scan ---
+scan_order: desc
+stop_on_visited_bucket: true
+# max_buckets: process at most this many buckets
+asset_types: [IMAGE]
+asset_visibility: timeline
+
+# --- Tags and descriptions ---
+tag_vocab_limit: 200
+max_tags: 10
+max_description_words: 20
+max_tag_length: 64
+overwrite_description: false
+
+# --- HTTP retries (Immich and LLM) ---
+immich_timeout_ms: 30000
+http_max_retries: 3
+retry_base_ms: 500
+
+# --- Runtime ---
+running_file: .running
+pending_dir: .pending
+max_attempts: 3
+dry_run: false
