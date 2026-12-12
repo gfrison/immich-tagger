@@ -49,7 +49,7 @@ Only two settings come from the environment:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `HIMMICH_HOME` | **required** | Immich base URL. `/api` is appended if missing. `IMMICH_HOME` is accepted as a fallback. |
+| `HIMMICH_HOME` | **required** | Immich base URL. `/api` is appended if missing. `IMMICH_URL` is accepted as a fallback. |
 | `HIMMICH_API_TOKEN` | **required** | Immich API key. `IMMICH_API_TOKEN` is accepted as a fallback. |
 
 Every other environment variable is ignored, including the former `LLM_*`, `THUMBNAIL_SIZE`, `FRAMES_FILE`, `RUNNING_FILE` and `DRY_RUN` ones.

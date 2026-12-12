@@ -277,7 +277,7 @@ export function parseConfig(env: NodeJS.ProcessEnv = process.env, file: unknown 
     }
   }
 
-  const immichHomeRaw = required(env, ["HIMMICH_HOME", "IMMICH_HOME"], issues);
+  const immichHomeRaw = required(env, ["HIMMICH_HOME", "IMMICH_URL"], issues);
   const immichToken = required(env, ["HIMMICH_API_TOKEN", "IMMICH_API_TOKEN"], issues);
 
   let immichHome = "";

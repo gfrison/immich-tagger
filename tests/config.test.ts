@@ -26,8 +26,8 @@ test("requires HIMMICH_HOME and HIMMICH_API_TOKEN from the environment", () => {
   );
 });
 
-test("accepts IMMICH_HOME / IMMICH_API_TOKEN as fallbacks", () => {
-  const config = parseConfig({ IMMICH_HOME: "http://host:2283", IMMICH_API_TOKEN: "t" }, {});
+test("accepts IMMICH_URL / IMMICH_API_TOKEN as fallbacks", () => {
+  const config = parseConfig({ IMMICH_URL: "http://host:2283", IMMICH_API_TOKEN: "t" }, {});
   assert.equal(config.immichHome, "http://host:2283/api");
   assert.equal(config.immichToken, "t");
 });

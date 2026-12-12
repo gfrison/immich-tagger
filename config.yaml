@@ -1,7 +1,7 @@
 # immich-tagger configuration.
 #
 # Only the Immich URL and API key come from the environment:
-#   HIMMICH_HOME (or IMMICH_HOME) and HIMMICH_API_TOKEN (or IMMICH_API_TOKEN).
+#   HIMMICH_HOME (or IMMICH_URL) and HIMMICH_API_TOKEN (or IMMICH_API_TOKEN).
 # Everything else lives here. A missing config.yaml is a fatal error.
 #
 # Every key is optional; the commented values show the defaults.
