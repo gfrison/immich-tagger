@@ -78,7 +78,7 @@ function errorMessage(error: unknown): string {
 function permissionMessage(error: unknown): string {
   const permission = missingPermissionName(error);
   return permission
-    ? `the Immich API key is missing the "${permission}" permission; recreate it with the permissions listed in the README`
+    ? `the Immich API key is missing the "${permission}" permission; recreate it with the permissions listed in docs/configuration.md`
     : `the Immich API key was rejected: ${errorMessage(error)}`;
 }
 
