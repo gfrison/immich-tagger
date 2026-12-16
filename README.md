@@ -3,6 +3,8 @@
 immich-tagger walks your Immich library by ingestion date, shows every photo it has
 not processed yet to a vision model you choose, and writes the answer back:
 
+- picks up where it left off: after a crash, reboot or `docker stop`, the next run
+  continues from the on-disk queue instead of starting over
 - tags, created or reused, attached to the photo
 - a one-sentence description for photos that have none
 - optional frames that file photos into albums, archive them, or move them to the trash
