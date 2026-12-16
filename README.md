@@ -12,8 +12,9 @@ It is for a home server you do not want to babysit. It never removes tags, and i
 never overwrites a description you wrote unless you tell it to. It never deletes a
 photo either: the worst a frame can do is move it to the trash, and Immich lets you
 restore it. Point it at a model on your own network and the photos never leave that
-network. It is one process and one folder: plain Node `fetch`, the `yaml` parser as
-the only runtime dependency, and a `config.yaml` you can read in one sitting.
+network. It runs on plain `fetch` and built-in Node APIs; the `yaml` parser is the
+only runtime dependency. There is no database and no queue service, just one process
+and a folder of files.
 
 ## Requirements
 
