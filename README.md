@@ -27,8 +27,10 @@ and a folder of files.
 
 ## Try it
 
-The Docker image is public and needs no login. The whole setup is one folder: put a
-config file in it, point the container at it, and run.
+### With Docker
+
+The image is public and needs no login. The whole setup is one folder: put a config
+file in it, point the container at it, and run.
 
 ```bash
 mkdir -p /srv/immich-tagger
@@ -51,12 +53,17 @@ folder holds `config.yaml` plus the program's state (work queue, lock file).
 expects. The run exits `0` on success and `1` on retryable failures, so the next
 scheduled one simply picks things up.
 
-From source:
+### From source
+
+With Node.js 20.3 or newer:
 
 ```bash
+git clone https://github.com/gfrison/immich-tagger.git
+cd immich-tagger
 npm install
 npm run build
 export HIMMICH_API_TOKEN="your-api-key"
+# edit config.yaml: set immich_url, and llm_base_url if your model lives elsewhere
 npm start
 ```
 
