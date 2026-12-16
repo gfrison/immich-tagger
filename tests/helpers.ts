@@ -78,10 +78,11 @@ export const silentLogger: Logger = { info: () => {}, warn: () => {}, error: () 
 export function testConfig(overrides: Partial<Config> = {}): Config {
   const base = parseConfig(
     {
-      HIMMICH_HOME: "http://127.0.0.1:2283",
       HIMMICH_API_TOKEN: "test-token",
     },
-    {},
+    {
+      immich_url: "http://127.0.0.1:2283",
+    },
   );
   return {
     ...base,

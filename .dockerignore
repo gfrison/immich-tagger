@@ -1,0 +1,30 @@
+# Version control and editor/agent state
+.git
+.github
+.opencode
+
+# Build output and dependencies (the image builds from source)
+node_modules
+dist
+
+# Development-only files
+tests
+scripts
+
+# The personal configuration must never be baked into the image; the data
+# folder provides config.yaml at runtime.
+config.yaml
+
+# Runtime state
+.running
+.pending
+logs
+*.log
+
+# Secrets and host service units
+.env
+*.service
+*.timer
+
+# Documentation (not needed inside the image)
+README.md

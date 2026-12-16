@@ -139,10 +139,10 @@ test("end-to-end run against fake Immich and LLM servers", async () => {
   try {
     const config = parseConfig(
       {
-        HIMMICH_HOME: immich.url,
         HIMMICH_API_TOKEN: "e2e-secret",
       },
       {
+        immich_url: immich.url,
         llm_base_url: llm.url,
         pending_dir: pendingDir,
       },
@@ -363,10 +363,10 @@ test("end-to-end frame actions reach Immich in order", async () => {
   try {
     const config = parseConfig(
       {
-        HIMMICH_HOME: immich.url,
         HIMMICH_API_TOKEN: "e2e-secret",
       },
       {
+        immich_url: immich.url,
         llm_base_url: llm.url,
         pending_dir: pendingDir,
         tagger_version: 2,

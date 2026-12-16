@@ -12,43 +12,106 @@ import {
   parseConfig,
 } from "../src/config.js";
 
-const required = { HIMMICH_HOME: "http://immich.local:2283", HIMMICH_API_TOKEN: "secret" };
+const required = { IMMICH_URL: "http://immich.local:2283", HIMMICH_API_TOKEN: "secret" };
 
-test("requires HIMMICH_HOME and HIMMICH_API_TOKEN from the environment", () => {
+test("requires immich_url and the API token", () => {
   assert.throws(
     () => parseConfig({}, {}),
     (error: unknown) => {
       assert.ok(error instanceof ConfigError);
-      assert.match(error.message, /HIMMICH_HOME/);
+      assert.match(error.message, /missing immich_url/);
       assert.match(error.message, /HIMMICH_API_TOKEN/);
       return true;
     },
   );
 });
 
-test("accepts IMMICH_URL / IMMICH_API_TOKEN as fallbacks", () => {
+test("reads immich_url from the config file", () => {
+  const config = parseConfig({ HIMMICH_API_TOKEN: "secret" }, { immich_url: "http://immich.local:2283" });
+  assert.equal(config.immichHome, "http://immich.local:2283/api");
+  assert.equal(config.immichToken, "secret");
+});
+
+test("accepts IMMICH_API_TOKEN as a token fallback", () => {
   const config = parseConfig({ IMMICH_URL: "http://host:2283", IMMICH_API_TOKEN: "t" }, {});
   assert.equal(config.immichHome, "http://host:2283/api");
   assert.equal(config.immichToken, "t");
 });
 
-test("ignores environment variables other than the Immich URL and token", () => {
+test("environment variables override the root properties of the config file", () => {
+  const config = parseConfig(
+    {
+      HIMMICH_API_TOKEN: "secret",
+      IMMICH_URL: "http://env-host:2283",
+      LLM_BASE_URL: "http://llm.env:9999",
+      THUMBNAIL_SIZE: "preview",
+      DRY_RUN: "true",
+      TAGGER_VERSION: "3",
+      LLM_TEMPERATURE: "0.25",
+      MAX_TAGS: "5",
+    },
+    {
+      immich_url: "http://file-host:2283",
+      llm_base_url: "http://llm.file:8080",
+      thumbnail_size: "fullsize",
+      dry_run: false,
+      tagger_version: 1,
+      max_tags: 10,
+    },
+  );
+  assert.equal(config.immichHome, "http://env-host:2283/api");
+  assert.equal(config.llmBaseUrl, "http://llm.env:9999/v1");
+  assert.equal(config.thumbnailSize, "preview");
+  assert.equal(config.dryRun, true);
+  assert.equal(config.taggerVersion, 3);
+  assert.equal(config.llmTemperature, 0.25);
+  assert.equal(config.maxTags, 5);
+});
+
+test("environment overrides apply when the config file omits the key", () => {
+  const config = parseConfig({ ...required, DRY_RUN: "TRUE", MAX_BUCKETS: "4" }, {});
+  assert.equal(config.dryRun, true);
+  assert.equal(config.maxBuckets, 4);
+});
+
+test("rejects malformed environment overrides", () => {
+  assert.throws(
+    () => parseConfig({ ...required, TAGGER_VERSION: "abc" }, {}),
+    (error: unknown) => error instanceof ConfigError && /TAGGER_VERSION must be an integer/.test(error.message),
+  );
+  assert.throws(
+    () => parseConfig({ ...required, DRY_RUN: "yes" }, {}),
+    (error: unknown) => error instanceof ConfigError && /DRY_RUN must be true or false/.test(error.message),
+  );
+  assert.throws(
+    () => parseConfig({ ...required, LLM_TEMPERATURE: "hot" }, {}),
+    (error: unknown) => error instanceof ConfigError && /LLM_TEMPERATURE must be a number/.test(error.message),
+  );
+});
+
+test("treats empty environment overrides as unset", () => {
+  const config = parseConfig({ ...required, DRY_RUN: "", TAGGER_VERSION: "" }, {});
+  assert.equal(config.dryRun, false);
+  assert.equal(config.taggerVersion, 1);
+});
+
+test("ignores environment variables that are not config overrides", () => {
   const config = parseConfig(
     {
       ...required,
-      LLM_BASE_URL: "http://elsewhere:1234",
-      THUMBNAIL_SIZE: "preview",
-      LLM_REASONING_EFFORT: "high",
       FRAMES_FILE: "frames.yaml",
-      DRY_RUN: "true",
+      // Structured properties have no environment override.
+      FRAMES: "ignored",
+      ASSET_TYPES: "VIDEO",
+      CHAT_TEMPLATE_KWARGS: "ignored",
+      UNKNOWN_VAR: "x",
     },
     {},
   );
   assert.equal(config.llmBaseUrl, "http://127.0.0.1:8080/v1");
-  assert.equal(config.thumbnailSize, "thumbnail");
-  assert.equal(config.llmReasoningEffort, "none");
   assert.deepEqual(config.frames, []);
-  assert.equal(config.dryRun, false);
+  assert.deepEqual(config.assetTypes, ["IMAGE"]);
+  assert.equal(config.llmChatTemplateKwargs, undefined);
 });
 
 test("applies documented defaults", () => {
@@ -104,8 +167,12 @@ test("normalizes the LLM URL to /v1 only when it has no path", () => {
 
 test("rejects invalid URLs", () => {
   assert.throws(
-    () => parseConfig({ ...required, HIMMICH_HOME: "not a url" }, {}),
-    (error: unknown) => error instanceof ConfigError && /HIMMICH_HOME is not a valid URL/.test(error.message),
+    () => parseConfig({ ...required, IMMICH_URL: "not a url" }, {}),
+    (error: unknown) => error instanceof ConfigError && /immich_url is not a valid URL/.test(error.message),
+  );
+  assert.throws(
+    () => parseConfig({ HIMMICH_API_TOKEN: "secret" }, { immich_url: "not a url" }),
+    (error: unknown) => error instanceof ConfigError && /immich_url is not a valid URL/.test(error.message),
   );
   assert.throws(
     () => parseConfig(required, { llm_base_url: "not a url" }),

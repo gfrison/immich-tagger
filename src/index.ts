@@ -55,11 +55,25 @@ function installCleanup(logger: Logger, remove: () => void): void {
 
 async function main(): Promise<number> {
   const startedAt = Date.now();
-  const logger = consoleLogger();
+  const logFile = process.env.LOG_FILE?.trim() || undefined;
+  const logger = consoleLogger(logFile);
+
+  // The only argument is an optional path to the config file; the default is
+  // config.yaml in the working directory.
+  const args = process.argv.slice(2);
+  if (args.length > 1) {
+    logger.error(`usage: immich-tagger [config-file]; got ${args.length} arguments: ${args.join(" ")}`);
+    return 1;
+  }
+  const configPath = args[0];
+  if (configPath !== undefined && configPath.startsWith("-")) {
+    logger.error(`unknown option ${configPath}; usage: immich-tagger [config-file]`);
+    return 1;
+  }
 
   let config: Config;
   try {
-    config = await loadConfig();
+    config = await loadConfig(process.env, configPath ?? CONFIG_FILE);
   } catch (error) {
     if (error instanceof ConfigError) {
       logger.error(error.message);
@@ -68,7 +82,7 @@ async function main(): Promise<number> {
     throw error;
   }
   logger.info(
-    `loaded ${CONFIG_FILE}: ${config.frames.length} frame(s); processing version ${config.taggerVersion}`,
+    `loaded ${configPath ?? CONFIG_FILE}: ${config.frames.length} frame(s); processing version ${config.taggerVersion}`,
   );
 
   const marker = acquireRunningMarker(config.runningFile, { warn: (message) => logger.warn(message) });

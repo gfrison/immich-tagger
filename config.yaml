@@ -1,10 +1,17 @@
 # immich-tagger configuration.
 #
-# Only the Immich URL and API key come from the environment:
-#   HIMMICH_HOME (or IMMICH_URL) and HIMMICH_API_TOKEN (or IMMICH_API_TOKEN).
+# The Immich API key comes from the environment:
+#   HIMMICH_API_TOKEN (or IMMICH_API_TOKEN).
 # Everything else lives here. A missing config.yaml is a fatal error.
 #
-# Every key is optional; the commented values show the defaults.
+# Any scalar setting can be overridden by an uppercase environment variable
+# (llm_base_url -> LLM_BASE_URL, immich_url -> IMMICH_URL, ...). Structured
+# settings (frames, asset_types, chat_template_kwargs) are file-only.
+#
+# Every key is optional except immich_url; the commented values show the defaults.
+
+# --- Immich ---
+immich_url: https://photos.home.gfrison.com
 
 # --- LLM server (OpenAI-compatible) ---
 llm_base_url: http://127.0.0.1:8080

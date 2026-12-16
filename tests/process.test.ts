@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -17,21 +17,34 @@ async function waitFor(predicate: () => boolean, timeoutMs: number): Promise<voi
   }
 }
 
+function waitExit(child: ReturnType<typeof spawn>): Promise<[number | null, NodeJS.Signals | null]> {
+  return new Promise((resolve) => {
+    child.once("exit", (exitCode, exitSig) => resolve([exitCode, exitSig]));
+  });
+}
+
 interface Spawned {
   child: ReturnType<typeof spawn>;
   output(): string;
   errors(): string;
 }
 
-// The only environment variables the program reads are the Immich URL and
-// token; everything else must come from config.yaml in the working directory.
-function spawnTagger(dir: string): Spawned {
-  const child = spawn(process.execPath, [join(process.cwd(), "dist", "src", "index.js")], {
+// The only required environment variable is the Immich API token; the Immich
+// URL is a config.yaml property (overridable with IMMICH_URL). Everything else
+// must come from config.yaml in the working directory. Extra arguments are
+// appended to the command line, extraEnv merges into the environment.
+function spawnTagger(
+  dir: string,
+  args: string[] = [],
+  extraEnv: Record<string, string> = {},
+): Spawned {
+  const child = spawn(process.execPath, [join(process.cwd(), "dist", "src", "index.js"), ...args], {
     cwd: dir,
     env: {
       PATH: process.env.PATH,
-      HIMMICH_HOME: "http://127.0.0.1:1",
+      IMMICH_URL: "http://127.0.0.1:1",
       HIMMICH_API_TOKEN: "token",
+      ...extraEnv,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -97,7 +110,7 @@ test("exits with an error and keeps stdout-only logging when config.yaml is miss
     cwd: dir,
     env: {
       PATH: process.env.PATH,
-      HIMMICH_HOME: "http://127.0.0.1:1",
+      IMMICH_URL: "http://127.0.0.1:1",
       HIMMICH_API_TOKEN: "token",
       RUNNING_FILE: runningFile,
     },
@@ -206,6 +219,91 @@ test("quits immediately when .running already exists", { timeout: 15000 }, async
     });
     assert.equal(code, 0, `output: ${output()}`);
     assert.equal(existsSync(runningFile), true, "existing marker must not be deleted");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("loads the config file passed as an argument", { timeout: 15000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "immich-tagger-proc-"));
+  const runningFile = join(dir, ".running");
+  const configPath = join(dir, "tagger.yaml");
+  await writeFile(configPath, `tagger_version: 9\nrunning_file: ${runningFile}\n`);
+
+  const { child, output } = spawnTagger(dir, [configPath]);
+
+  try {
+    await waitFor(() => output().includes("frame(s)"), 5000);
+    assert.ok(
+      output().includes(`loaded ${configPath}: 0 frame(s); processing version 9`),
+      `the startup log must name the argument: ${output()}`,
+    );
+  } finally {
+    child.kill("SIGKILL");
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("fails when the config file passed as an argument does not exist", { timeout: 15000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "immich-tagger-proc-"));
+  const missing = join(dir, "nope.yaml");
+
+  const { child, output } = spawnTagger(dir, [missing]);
+
+  try {
+    const [code] = await waitExit(child);
+    assert.equal(code, 1, `output: ${output()}`);
+    assert.match(output(), /config file not found/);
+    assert.ok(output().includes(missing), `the error must name the path: ${output()}`);
+    assert.equal(existsSync(join(dir, ".running")), false, "no marker before the config loads");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects more than one argument with a usage error", { timeout: 15000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "immich-tagger-proc-"));
+
+  const { child, output } = spawnTagger(dir, ["one.yaml", "two.yaml"]);
+
+  try {
+    const [code] = await waitExit(child);
+    assert.equal(code, 1);
+    assert.match(output(), /usage: immich-tagger \[config-file\]/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("appends every log line to LOG_FILE when it is set", { timeout: 15000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "immich-tagger-proc-"));
+  const logFile = join(dir, "tagger.log");
+
+  // A missing config.yaml gives a fast, deterministic run with one ERROR line.
+  const { child, output } = spawnTagger(dir, [], { LOG_FILE: logFile });
+
+  try {
+    const [code] = await waitExit(child);
+    assert.equal(code, 1);
+    const logged = await readFile(logFile, "utf8");
+    assert.ok(logged.length > 0, "LOG_FILE must receive the log");
+    assert.equal(logged, output(), "the file must mirror stdout exactly");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("warns and keeps logging to stdout when LOG_FILE cannot be opened", { timeout: 15000 }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "immich-tagger-proc-"));
+  const logFile = join(dir, "no", "such", "tagger.log");
+
+  const { child, output } = spawnTagger(dir, [], { LOG_FILE: logFile });
+
+  try {
+    const [code] = await waitExit(child);
+    assert.equal(code, 1);
+    assert.match(output(), /LOG_FILE .* could not be opened/);
+    assert.match(output(), /config file not found/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
