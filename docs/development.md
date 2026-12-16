@@ -57,5 +57,9 @@ scripts/eval-frames.mjs  scores real photos against a frames file
 tests/                node:test suite
 Dockerfile            container image (node:24-alpine, multi-stage)
 docker-entrypoint.sh  container entrypoint: folder lock, stale-marker cleanup, prompt seeding
+.github/dependabot.yml        weekly update PRs for npm dependencies and actions
 .github/workflows/docker.yml  tests and publishes the image to GHCR
+.github/workflows/codeql.yml  CodeQL code scanning
+.github/workflows/scorecard.yml  OpenSSF Scorecard analysis
+SECURITY.md                   how to report a vulnerability
 ```

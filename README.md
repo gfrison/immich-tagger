@@ -1,5 +1,7 @@
 # immich-tagger
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gfrison/immich-tagger/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gfrison/immich-tagger)
+
 immich-tagger walks your Immich library by ingestion date, shows every photo it has
 not processed yet to a vision model you choose, and writes the answer back:
 
