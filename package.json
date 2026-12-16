@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/tests",
+    "test": "npm run build && node --test dist/tests/*.test.js",
     "start": "node --env-file-if-exists=.env dist/src/index.js",
     "eval:frames": "node scripts/eval-frames.mjs",
     "stop": "node scripts/stop.mjs"
