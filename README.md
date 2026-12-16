@@ -1,6 +1,7 @@
 # immich-tagger
 
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gfrison/immich-tagger/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gfrison/immich-tagger)
+[![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen?style=flat)](https://github.com/gfrison/immich-tagger/pulls?q=is%3Apr+author%3Aapp%2Fdependabot)
 
 immich-tagger walks your Immich library by ingestion date, shows every photo it has
 not processed yet to a vision model you choose, and writes the answer back:
