@@ -3,8 +3,15 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gfrison/immich-tagger/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gfrison/immich-tagger)
 [![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen?style=flat)](https://github.com/gfrison/immich-tagger/pulls?q=is%3Apr+author%3Aapp%2Fdependabot)
 
-immich-tagger walks your Immich library by ingestion date, shows every photo it has
-not processed yet to a vision model you choose, and writes the answer back:
+immich-tagger walks your Immich library 
+through a LLM of your choice for extracting 
+tags and description and for classifying your 
+photos according to your criteria. 
+the [classification](docs/frames.md) is simple:
+you give a brief description the photos should
+match, to add them to an album, 
+to add specific tag or
+to archive them. in brief:
 
 - picks up where it left off: after a crash, reboot or `docker stop`, the next run
   continues from the on-disk queue instead of starting over
@@ -13,10 +20,9 @@ not processed yet to a vision model you choose, and writes the answer back:
 - optional frames that file photos into albums, archive them, or move them to the trash
 - a hidden version marker, so no photo is processed twice
 
-It is for a home server you do not want to babysit. It never removes tags, and it
+It never removes tags, and it
 never overwrites a description you wrote unless you tell it to. It never deletes a
-photo either: the worst a frame can do is move it to the trash, and Immich lets you
-restore it. Point it at a model on your own network and the photos never leave that
+photo either. Point it at a model on your own network and the photos never leave that
 network. It runs on plain `fetch` and built-in Node APIs; the `yaml` parser is the
 only runtime dependency. There is no database and no queue service, just one process
 and a folder of files.
