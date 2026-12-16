@@ -1,20 +1,19 @@
 # immich-tagger
 
-A small Node CLI that keeps your Immich library described and sorted on its own. It
-walks new photos by ingestion date, shows each one to a vision model you pick, and
-writes the answer back to Immich:
+immich-tagger walks your Immich library by ingestion date, shows every photo it has
+not processed yet to a vision model you choose, and writes the answer back:
 
 - tags, created or reused, attached to the photo
 - a one-sentence description for photos that have none
 - optional frames that file photos into albums, archive them, or move them to the trash
-- a hidden version marker, so nothing is processed twice
+- a hidden version marker, so no photo is processed twice
 
-It is made for a home server you do not want to babysit. It never removes tags, never
-overwrites a description you wrote (unless you ask it to), and never deletes a photo:
-the worst a frame can do is move it to the trash, which Immich restores. Run it against
-a model on your own network and the photos never leave it. The footprint is one process
-and one folder: plain Node `fetch`, a single YAML dependency, and a `config.yaml` you
-can read in one sitting.
+It is for a home server you do not want to babysit. It never removes tags, and it
+never overwrites a description you wrote unless you tell it to. It never deletes a
+photo either: the worst a frame can do is move it to the trash, and Immich lets you
+restore it. Point it at a model on your own network and the photos never leave that
+network. It is one process and one folder: plain Node `fetch`, the `yaml` parser as
+the only runtime dependency, and a `config.yaml` you can read in one sitting.
 
 ## Requirements
 
@@ -25,7 +24,7 @@ can read in one sitting.
 
 ## Try it
 
-The Docker image is public and needs no login. The whole setup is one folder: drop a
+The Docker image is public and needs no login. The whole setup is one folder: put a
 config file in it, point the container at it, and run.
 
 ```bash
@@ -43,10 +42,11 @@ docker run --rm --network host \
 ```
 
 Each run processes what is new and exits; put it in cron or a systemd timer and it
-keeps the library current. Logs go to stdout (`docker logs`), and the folder holds
-`config.yaml` plus the program's state (work queue, lock file). `--network host` makes
-`127.0.0.1` point at the host, which is what the default LLM address expects. Exit
-codes: `0` success, `1` retryable failures, so the next scheduled run picks things up.
+keeps the library current. Logs go to stdout, so `docker logs` shows them, and the
+folder holds `config.yaml` plus the program's state (work queue, lock file).
+`--network host` keeps `127.0.0.1` pointed at the host, which the default LLM address
+expects. The run exits `0` on success and `1` on retryable failures, so the next
+scheduled one simply picks things up.
 
 From source:
 
@@ -68,8 +68,7 @@ pass as the program's single argument. The API key comes from the environment, a
 scalar setting can be overridden with an uppercase environment variable
 (`llm_base_url` becomes `LLM_BASE_URL`). The `config.yaml` in this repository is fully
 commented and a good starting point. The full key reference, the environment rules, and
-the API permissions your Immich key needs:
-[docs/configuration.md](docs/configuration.md).
+the API permissions your Immich key needs: [docs/configuration.md](docs/configuration.md).
 
 ## Frames
 
@@ -82,13 +81,14 @@ Before you trust a frame with your library, score it against real photos with
 
 ## How it works
 
-The program scans the timeline newest first, skips anything already stamped at the
-current version, and sends each new thumbnail plus a prompt to the model. The answer is
-validated as strict JSON, with tags grounded in visible content and nothing invented,
-then the description, tags, album and archive decisions are written back and the asset
-is stamped as done. A work queue on disk survives restarts and counts failures per
-asset, so a restart resumes where it stopped instead of starting over. Full pipeline,
-resume behavior, systemd integration, tuning tips and the known limitations:
+The program scans the timeline newest first and skips anything already stamped at the
+current version. For the rest it sends the thumbnail plus a prompt to the model. The
+answer has to be strict JSON, and the program writes nothing until it has validated
+it: tags stay grounded in visible content and nothing gets invented. Then it writes
+back the description, tags, album and archive decisions, and stamps the asset as done.
+A work queue on disk survives restarts and counts failures per asset, so a restart
+resumes where it stopped instead of starting over. Full pipeline, resume behavior,
+systemd integration, tuning tips and the known limitations:
 [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Development

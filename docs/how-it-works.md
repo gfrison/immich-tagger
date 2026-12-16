@@ -75,7 +75,7 @@ A multi-stage `Dockerfile` builds a small `node:24-alpine` image, and GitHub Act
 ([`.github/workflows/docker.yml`](../.github/workflows/docker.yml)) runs the test suite
 and publishes it to the GitHub Container Registry as `ghcr.io/gfrison/immich-tagger`,
 tagged `latest` (main branch), the release version (`v*` tags) and the commit SHA. The
-package is public; pulling needs no login. If a package is ever private, log in once on
+package is public, so pulling needs no login. If it is ever private, log in once on
 the host with a classic PAT carrying `read:packages`:
 `echo $TOKEN | docker login ghcr.io -u gfrison --password-stdin`.
 
