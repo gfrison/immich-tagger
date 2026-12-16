@@ -61,7 +61,7 @@ docker run --rm --network host \
 - **Network**: `--network host` keeps `127.0.0.1` pointing at the host, which is what the default LLM address expects. On a bridge network, set `LLM_BASE_URL` (and `IMMICH_URL` if needed) to addresses reachable from the container.
 - **Concurrency**: the entrypoint takes a non-blocking `flock` in the data folder and removes a leftover `.running` marker first, so two containers sharing the folder never run at once and a killed run (docker kill, host crash) cannot block the next one. A blocked start logs one line and exits `0`.
 - **Stopping**: `docker stop` sends SIGTERM; the app removes the marker and exits `143`. Do not wrap the run in a `Restart=on-failure` unit — a stopped container would be restarted in a loop.
-- **Private package**: the image is private by default. Log in once on the host with a classic PAT carrying `read:packages`: `echo $TOKEN | docker login ghcr.io -u gfrison --password-stdin`.
+- **Public package**: pulling needs no login. If a package is ever private, log in once on the host with a classic PAT carrying `read:packages`: `echo $TOKEN | docker login ghcr.io -u gfrison --password-stdin`.
 
 ## Configuration
 
