@@ -87,10 +87,10 @@ current version. For the rest it sends the thumbnail plus a prompt to the model.
 answer has to be strict JSON, and the program writes nothing until it has validated
 it: tags stay grounded in visible content and nothing gets invented. Then it writes
 back the description, tags, album and archive decisions, and stamps the asset as done.
-A work queue on disk survives restarts and counts failures per asset, so a restart
-resumes where it stopped instead of starting over. Full pipeline, resume behavior,
-systemd integration, tuning tips and the known limitations:
-[docs/how-it-works.md](docs/how-it-works.md).
+A crash, a reboot, a `docker stop` mid-run: the next run picks up where the last one
+left off. Finished photos keep their stamp, and the rest wait in a queue on disk.
+Full pipeline, resume behavior, systemd integration, tuning tips and the known
+limitations: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Development
 
